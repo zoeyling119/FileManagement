@@ -1,21 +1,47 @@
-﻿using System;
+﻿using System.Xml.Linq;
 
 namespace Project_01
 {
-    public class ImageFile(string name, int sizeKB, int width, int height) : FileSystemItem(name)
+    public class ImageFile : File
     {
-        public int SizeKB { get; } = sizeKB;
-        public int Width { get; } = width;
-        public int Height { get; } = height;
+        public int SizeKB { get; }
 
-        public override void Display(string indent, bool isLast)
+        public int Width { get; }
+
+        public int Height { get; }
+
+        public ImageFile(string name, int sizeKB, int width, int height) : base(name)
         {
-            Console.WriteLine($"{indent}{(isLast ? "└──" : "├──")} {Name} [圖片] ({SizeKB} KB, res: {Width}x{Height})");
+            SizeKB = sizeKB;
+            Width = width;
+            Height = height;
         }
 
         public override double GetSize()
         {
             return SizeKB;
+        }
+
+        public override void Display(string indent, bool isLast)
+        {
+            BeginDisplay();
+
+            Console.Write($"{indent}{(isLast ? "└──" : "├──")} " + $"{Name} [圖片] " + $"({SizeKB} KB, res: {Width}x{Height})");
+
+            EndDisplay();
+        }
+
+        public override XElement ToXml()
+        {
+            return new XElement(Name.Replace(".", "_"), $"解析度: {Width}x{Height}, 大小: {SizeKB}KB");
+        }
+
+        public override FileSystemItem Clone()
+        {
+            return new ImageFile(Name, SizeKB, Width, Height)
+            {
+                IsCopied = true
+            };
         }
     }
 }
